@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { getDb } from "../config/db.js";
+import authRoutes from "../modules/auth/auth.routes.js";
+
 
 const router = Router();
 
@@ -24,5 +26,7 @@ router.get("/health/db", async (req, res) => {
         database: db.databaseName,
     });
 });
+
+router.use("/auth", authRoutes);
 
 export default router;

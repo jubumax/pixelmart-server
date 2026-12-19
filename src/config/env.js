@@ -19,4 +19,5 @@ export const env = {
         .filter(Boolean),
     mongoUri: required("MONGODB_URI"),
     mongoDb: required("MONGODB_DB"),
+    authBaseUrl: required("AUTH_BASE_URL").replace(/\/+$/, ""),
 };
