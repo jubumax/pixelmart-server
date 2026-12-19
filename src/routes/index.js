@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getDb } from "../config/db.js";
 
 const router = Router();
 
@@ -11,6 +12,16 @@ router.get("/health", (req, res) => {
         success: true,
         message: "PixelMart API is healthy",
         timestamp: new Date().toISOString(),
+    });
+});
+
+router.get("/health/db", async (req, res) => {
+    const db = await getDb();
+    await db.command({ ping: 1 });
+    res.json({
+        success: true,
+        message: "Database connected",
+        database: db.databaseName,
     });
 });
 

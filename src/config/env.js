@@ -2,6 +2,14 @@ import dotenv from "dotenv";
 
 dotenv.config({ quiet: true });
 
+function required(name) {
+    const value = process.env[name];
+    if (!value) {
+        throw new Error(`Missing environment variable: ${name}. Add it to .env`);
+    }
+    return value;
+}
+
 export const env = {
     nodeEnv: process.env.NODE_ENV || "development",
     port: Number(process.env.PORT) || 5000,
@@ -9,4 +17,6 @@ export const env = {
         .split(",")
         .map((url) => url.trim())
         .filter(Boolean),
+    mongoUri: required("MONGODB_URI"),
+    mongoDb: required("MONGODB_DB"),
 };
