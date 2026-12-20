@@ -1,5 +1,9 @@
 import { collections } from "../../config/db.js";
 import { parseProductQuery } from "./product.query.js";
+import { ObjectId } from "mongodb";
+import { PRODUCT_STATUS } from "../../constants/status.js";
+import { ApiError } from "../../utils/ApiError.js";
+import { isValidObjectId } from "../../utils/objectId.js";
 
 const CARD_PROJECTION = {
     name: 1,
@@ -65,6 +69,79 @@ export async function listPublicProducts(query) {
             totalPages,
             hasNext: page < totalPages,
             hasPrev: page > 1,
+        },
+    };
+}
+
+
+const COLLECTION_SORTS = {
+    featured: { averageRating: -1, reviewCount: -1, _id: -1 },          // best quality
+    trending: { totalSales: -1, _id: -1 },                              // most selling
+    recent: { createdAt: -1, _id: -1 },                                 // new added
+};
+
+export async function listProductCollection(type, rawLimit) {
+    const limit = Math.min(Math.max(Number.parseInt(rawLimit, 10) || 6, 1), 12);
+    const products = await collections.products();
+
+    const docs = await products
+        .find({ status: PRODUCT_STATUS.APPROVED }, { projection: CARD_PROJECTION })
+        .sort(COLLECTION_SORTS[type])
+        .limit(limit)
+        .toArray();
+
+    return docs.map(toProductCard);
+}
+
+const DETAIL_PROJECTION = {
+    ...CARD_PROJECTION,
+    description: 1,
+    previewImages: 1,
+    tags: 1,
+    fileSize: 1,
+    updatedAt: 1,
+};
+
+
+export async function getPublicProductDetails(id) {
+    const notFound = () => new ApiError(404, "Product not found.");
+    if (!isValidObjectId(id)) throw notFound();
+
+    const products = await collections.products();
+    const doc = await products.findOne(
+        { _id: new ObjectId(id), status: PRODUCT_STATUS.APPROVED },
+        { projection: DETAIL_PROJECTION }
+    );
+    if (!doc) throw notFound();
+
+    const users = await collections.users();
+    const [seller, sellerProductCount] = await Promise.all([
+        users.findOne({ _id: doc.sellerId }, { projection: { name: 1, image: 1 } }),
+        products.countDocuments({
+            sellerId: doc.sellerId,
+            status: PRODUCT_STATUS.APPROVED,
+        }),
+    ]);
+
+    const discountPercent = doc.discountPrice
+        ? Math.round((1 - doc.discountPrice / doc.price) * 100)
+        : 0;
+
+    return {
+        product: {
+            ...toProductCard(doc),
+            description: doc.description,
+            previewImages: doc.previewImages ?? [],
+            tags: doc.tags ?? [],
+            fileSize: doc.fileSize ?? null,
+            discountPercent,
+            updatedAt: doc.updatedAt ?? doc.createdAt,
+        },
+        seller: {
+            id: doc.sellerId.toString(),
+            name: seller?.name ?? doc.sellerName,
+            image: seller?.image ?? null,
+            productCount: sellerProductCount,
         },
     };
 }

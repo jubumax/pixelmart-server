@@ -1,5 +1,7 @@
 import { PRODUCT_STATUS } from "../../constants/status.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { ObjectId } from "mongodb";
+import { isValidObjectId } from "../../utils/objectId.js";
 
 
 export const SORT_OPTIONS = {
@@ -75,10 +77,12 @@ export function parseProductQuery(query) {
     const minPrice = readNumber(query, "minPrice", errors, 0, 1_000_000);
     const maxPrice = readNumber(query, "maxPrice", errors, 0, 1_000_000);
     const rating = readNumber(query, "rating", errors, 0, 5);
+    const seller = readText(query, "seller", errors, 24);
     const sortKey = readText(query, "sort", errors, 20) ?? "newest";
 
     if (category && !/^[a-z0-9-]+$/.test(category)) errors.category = "Invalid value";
     if (fileType && !/^[A-Z0-9]{2,10}$/.test(fileType)) errors.fileType = "Invalid value";
+    if (seller && !isValidObjectId(seller)) errors.seller = "Invalid value";
     if (!SORT_OPTIONS[sortKey]) {
         errors.sort = `Use one of: ${Object.keys(SORT_OPTIONS).join(", ")}`;
     }
@@ -97,6 +101,7 @@ export function parseProductQuery(query) {
     const filter = { status: PRODUCT_STATUS.APPROVED };
     if (category) filter.category = category;
     if (fileType) filter.fileType = fileType;
+    if (seller) filter.sellerId = new ObjectId(seller);
     if (rating !== undefined && rating > 0) filter.averageRating = { $gte: rating };
     if (minPrice !== undefined || maxPrice !== undefined) {
         filter.finalPrice = {};

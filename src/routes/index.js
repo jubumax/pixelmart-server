@@ -4,6 +4,7 @@ import authRoutes from "../modules/auth/auth.routes.js";
 import userRoutes from "../modules/user/user.routes.js";
 import categoryRoutes from "../modules/category/category.routes.js";
 import productPublicRoutes from "../modules/product/product.public.routes.js";
+import creatorRoutes from "../modules/creator/creator.routes.js";
 
 
 const router = Router();
@@ -32,10 +33,16 @@ router.get("/health/db", async (req, res) => {
 
 router.use("/auth", authRoutes);
 router.use("/auth", authRoutes);
+
 router.use("/users", userRoutes);
 router.use("/users", userRoutes);
+
 router.use("/categories", categoryRoutes);
 router.use("/categories", categoryRoutes);
+
 router.use("/products", productPublicRoutes);
+router.use("/products", productPublicRoutes);
+
+router.use("/creators", creatorRoutes);
 
 export default router;
