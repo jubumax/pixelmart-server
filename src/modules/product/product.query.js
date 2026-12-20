@@ -25,7 +25,7 @@ const DEFAULT_LIMIT = 9;
 const MAX_LIMIT = 24;
 const MAX_SEARCH_WORDS = 5;
 
-const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function readText(query, key, errors, max = 100) {
     const value = query[key];

@@ -17,6 +17,7 @@ export const indexDefinitions = [
     { collection: C.PRODUCTS, keys: { status: 1, averageRating: -1 }, options: { name: "status_averageRating" } },
     { collection: C.PRODUCTS, keys: { status: 1, fileType: 1 }, options: { name: "status_fileType" } },
     { collection: C.PRODUCTS, keys: { sellerId: 1, status: 1, createdAt: -1 }, options: { name: "seller_status_createdAt" } },
+    { collection: C.PRODUCTS, keys: { "file.key": 1 }, options: { name: "fileKey_unique", unique: true } },
 
     // ---- sellerApplications ----
     { collection: C.SELLER_APPLICATIONS, keys: { userId: 1 }, options: { name: "userId_unique", unique: true } },

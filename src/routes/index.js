@@ -5,6 +5,8 @@ import userRoutes from "../modules/user/user.routes.js";
 import categoryRoutes from "../modules/category/category.routes.js";
 import productPublicRoutes from "../modules/product/product.public.routes.js";
 import creatorRoutes from "../modules/creator/creator.routes.js";
+import productSellerRoutes from "../modules/product/product.seller.routes.js";
+import uploadRoutes from "../modules/upload/upload.routes.js";
 
 
 const router = Router();
@@ -44,5 +46,9 @@ router.use("/products", productPublicRoutes);
 router.use("/products", productPublicRoutes);
 
 router.use("/creators", creatorRoutes);
+router.use("/creators", creatorRoutes);
+
+router.use("/seller/products", productSellerRoutes);
+router.use("/seller/uploads", uploadRoutes);
 
 export default router;

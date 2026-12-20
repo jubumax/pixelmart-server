@@ -17,7 +17,12 @@ export const env = {
         .split(",")
         .map((url) => url.trim())
         .filter(Boolean),
+
     mongoUri: required("MONGODB_URI"),
     mongoDb: required("MONGODB_DB"),
     authBaseUrl: required("AUTH_BASE_URL").replace(/\/+$/, ""),
+
+    supabaseUrl: required("SUPABASE_URL"),
+    supabaseServiceKey: required("SUPABASE_SERVICE_ROLE_KEY"),
+    supabaseBucket: process.env.SUPABASE_BUCKET || "product-files",
 };
