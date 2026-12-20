@@ -8,7 +8,8 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "db:indexes": "node src/seed/createIndexes.js",
-    "seed:categories": "node src/seed/seedCategories.js"
+    "seed:categories": "node src/seed/seedCategories.js",
+    "seed:products": "node src/seed/seedProducts.js"
   },
   "keywords": [],
   "author": "",

@@ -15,6 +15,7 @@ export async function findUserById(id) {
 
 function toProfile(user) {
     if (!user) return null;
+
     return {
         id: user._id.toString(),
         name: user.name,
@@ -35,10 +36,21 @@ export async function getProfile(id) {
 
 export async function updateProfile(id, data) {
     const users = await collections.users();
+
     const updated = await users.findOneAndUpdate(
         idFilter(id),
         { $set: { ...data, updatedAt: new Date() } },
         { returnDocument: "after" }
     );
+
+    if (updated && data.name) {
+        const products = await collections.products();
+
+        await products.updateMany(
+            { sellerId: updated._id },
+            { $set: { sellerName: data.name } }
+        );
+    }
+
     return toProfile(updated);
 }

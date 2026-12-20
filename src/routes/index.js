@@ -3,6 +3,7 @@ import { getDb } from "../config/db.js";
 import authRoutes from "../modules/auth/auth.routes.js";
 import userRoutes from "../modules/user/user.routes.js";
 import categoryRoutes from "../modules/category/category.routes.js";
+import productPublicRoutes from "../modules/product/product.public.routes.js";
 
 
 const router = Router();
@@ -34,5 +35,7 @@ router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
 router.use("/users", userRoutes);
 router.use("/categories", categoryRoutes);
+router.use("/categories", categoryRoutes);
+router.use("/products", productPublicRoutes);
 
 export default router;
