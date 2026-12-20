@@ -2,6 +2,7 @@ import { Router } from "express";
 import { getDb } from "../config/db.js";
 import authRoutes from "../modules/auth/auth.routes.js";
 import userRoutes from "../modules/user/user.routes.js";
+import categoryRoutes from "../modules/category/category.routes.js";
 
 
 const router = Router();
@@ -31,4 +32,7 @@ router.get("/health/db", async (req, res) => {
 router.use("/auth", authRoutes);
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
+router.use("/users", userRoutes);
+router.use("/categories", categoryRoutes);
+
 export default router;

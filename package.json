@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "db:indexes": "node src/seed/createIndexes.js"
+    "db:indexes": "node src/seed/createIndexes.js",
+    "seed:categories": "node src/seed/seedCategories.js"
   },
   "keywords": [],
   "author": "",
