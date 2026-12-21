@@ -10,6 +10,7 @@ import uploadRoutes from "../modules/upload/upload.routes.js";
 import productAdminRoutes from "../modules/product/product.admin.routes.js";
 import applicationAdminRoutes from "../modules/sellerApplication/application.admin.routes.js";
 import applicationRoutes from "../modules/sellerApplication/application.routes.js";
+import userAdminRoutes from "../modules/user/user.admin.routes.js";
 
 
 const router = Router();
@@ -61,5 +62,8 @@ router.use("/admin/products", productAdminRoutes);
 router.use("/admin/seller-applications", applicationAdminRoutes);
 
 router.use("/seller-applications", applicationRoutes);
+
+router.use("/admin/users", userAdminRoutes);
+router.use("/admin/products", productAdminRoutes);
 
 export default router;

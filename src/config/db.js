@@ -40,6 +40,7 @@ export const collections = {
     sellerApplications: () => getCollection(COLLECTIONS.SELLER_APPLICATIONS),
     orders: () => getCollection(COLLECTIONS.ORDERS),
     reviews: () => getCollection(COLLECTIONS.REVIEWS),
+    sessions: () => getCollection(COLLECTIONS.SESSIONS),
 };
 
 

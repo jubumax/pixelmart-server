@@ -5,4 +5,5 @@ export const COLLECTIONS = {
     SELLER_APPLICATIONS: "sellerApplications",
     ORDERS: "orders",
     REVIEWS: "reviews",
+    SESSIONS: "session",        // BetterAuth login session
 };
