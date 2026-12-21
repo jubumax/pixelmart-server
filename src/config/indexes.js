@@ -21,7 +21,7 @@ export const indexDefinitions = [
 
     // ---- sellerApplications ----
     { collection: C.SELLER_APPLICATIONS, keys: { userId: 1 }, options: { name: "userId_unique", unique: true } },
-    { collection: C.SELLER_APPLICATIONS, keys: { status: 1, createdAt: -1 }, options: { name: "status_createdAt" } },
+    { collection: C.SELLER_APPLICATIONS, keys: { status: 1, submittedAt: -1 }, options: { name: "status_submittedAt" } },
 
     // ---- orders ----
     { collection: C.ORDERS, keys: { orderCode: 1 }, options: { name: "orderCode_unique", unique: true } },

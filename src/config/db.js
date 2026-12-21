@@ -41,3 +41,17 @@ export const collections = {
     orders: () => getCollection(COLLECTIONS.ORDERS),
     reviews: () => getCollection(COLLECTIONS.REVIEWS),
 };
+
+
+export const transactions = {
+    async run(work) {
+        const client = await getClient();
+        const session = client.startSession();
+
+        try {
+            return await session.withTransaction(() => work(session));
+        } finally {
+            await session.endSession();
+        }
+    },
+};

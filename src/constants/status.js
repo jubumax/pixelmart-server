@@ -4,3 +4,9 @@ export const PRODUCT_STATUS = {
     REJECTED: "rejected",
     ARCHIVED: "archived",
 };
+
+export const APPLICATION_STATUS = {
+    PENDING: "pending",
+    APPROVED: "approved",
+    REJECTED: "rejected",
+};
