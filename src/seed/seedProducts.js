@@ -19,7 +19,7 @@ try {
 
         const users = await collections.users();
         const seller = await users.findOne({ email: email.toLowerCase() });
-        if (!seller) throw new Error(`This email have no user: ${email}`);
+        if (!seller) throw new Error(`This email has no user: ${email}`);
 
         if (seller.role !== "seller") {
             await users.updateOne({ _id: seller._id }, { $set: { role: "seller" } });
