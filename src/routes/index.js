@@ -22,6 +22,9 @@ import sellerRoutes from "../modules/seller/seller.routes.js";
 import orderAdminRoutes from "../modules/order/order.admin.routes.js";
 import dashboardRoutes from "../modules/dashboard/dashboard.routes.js";
 import aiRoutes from "../modules/ai/ai.routes.js";
+import wishlistRoutes from "../modules/wishlist/wishlist.routes.js";
+import couponRoutes from "../modules/coupon/coupon.routes.js";
+import couponAdminRoutes from "../modules/coupon/coupon.admin.routes.js";
 
 const router = Router();
 
@@ -60,6 +63,8 @@ router.use("/downloads", downloadRoutes);
 router.use("/reviews", reviewRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/ai", aiRoutes);
+router.use("/wishlist", wishlistRoutes);
+router.use("/coupons", couponRoutes);
 
 router.use("/seller/products", productSellerRoutes);
 router.use("/seller/uploads", uploadRoutes);
@@ -72,5 +77,6 @@ router.use("/admin/seller-applications", applicationAdminRoutes);
 router.use("/admin/orders", orderAdminRoutes);
 router.use("/admin/payments", paymentAdminRoutes);
 router.use("/admin/reviews", reviewAdminRoutes);
+router.use("/admin/coupons", couponAdminRoutes);
 
 export default router;

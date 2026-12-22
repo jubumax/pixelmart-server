@@ -11,7 +11,7 @@ import { ApiError } from "../../utils/ApiError.js";
 import { fromCents, toCents } from "../../utils/money.js";
 import { isValidObjectId } from "../../utils/objectId.js";
 import { parseOrderItems } from "./order.validation.js";
-
+import { validateCouponForBuyer } from "../coupon/coupon.service.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const makeOrderCode = () =>
@@ -20,7 +20,6 @@ const makeOrderCode = () =>
         { length: 8 },
         () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]
     ).join("");
-
 
 export function toBuyerOrder(doc) {
     return {
@@ -38,6 +37,7 @@ export function toBuyerOrder(doc) {
         })),
         subtotal: doc.subtotal,
         discount: doc.discount,
+        coupon: doc.coupon ?? null,
         total: doc.total,
         currency: doc.currency,
         payment: {
@@ -51,7 +51,6 @@ export function toBuyerOrder(doc) {
     };
 }
 
-
 async function buildDraft(user, productIds) {
     const products = await collections.products();
     const orders = await collections.orders();
@@ -62,7 +61,6 @@ async function buildDraft(user, productIds) {
         products
             .find({ _id: { $in: objectIds }, status: PRODUCT_STATUS.APPROVED })
             .toArray(),
-
         orders
             .find({
                 buyerId,
@@ -94,7 +92,6 @@ async function buildDraft(user, productIds) {
             items.push(product);
         }
     }
-
 
     let subtotalCents = 0;
     let totalCents = 0;
@@ -132,10 +129,36 @@ async function buildDraft(user, productIds) {
     };
 }
 
-
 export async function previewOrder(user, body) {
     const ids = parseOrderItems(body);
     const draft = await buildDraft(user, ids);
+
+    let coupon = null;
+    let couponError = null;
+    let finalTotal = draft.total;
+    let totalDiscount = draft.discount;
+
+    if (body?.couponCode && String(body.couponCode).trim() && draft.total > 0) {
+        try {
+            const validated = await validateCouponForBuyer(
+                user,
+                body.couponCode,
+                toCents(draft.total)
+            );
+            coupon = {
+                code: validated.code,
+                discountType: validated.discountType,
+                discountValue: validated.discountValue,
+                discountAmount: validated.discountAmount,
+            };
+            finalTotal = validated.finalTotal;
+            totalDiscount = fromCents(
+                toCents(draft.discount) + validated.discountCents
+            );
+        } catch (err) {
+            couponError = err.message;
+        }
+    }
 
     return {
         items: draft.lines.map((line) => ({
@@ -148,14 +171,15 @@ export async function previewOrder(user, body) {
             price: line.price,
         })),
         subtotal: draft.subtotal,
-        discount: draft.discount,
-        total: draft.total,
+        discount: totalDiscount,
+        coupon,
+        couponError,
+        total: finalTotal,
         currency: CURRENCY,
         issues: draft.issues,
         canCheckout: draft.issues.length === 0 && draft.lines.length > 0,
     };
 }
-
 
 export async function createOrder(user, body) {
     const ids = parseOrderItems(body);
@@ -168,6 +192,28 @@ export async function createOrder(user, body) {
         });
     }
 
+    let coupon = null;
+    let finalTotal = draft.total;
+    let totalDiscount = draft.discount;
+
+    if (body?.couponCode && String(body.couponCode).trim()) {
+        const validated = await validateCouponForBuyer(
+            user,
+            body.couponCode,
+            toCents(draft.total)
+        );
+        coupon = {
+            code: validated.code,
+            discountType: validated.discountType,
+            discountValue: validated.discountValue,
+            discountAmount: validated.discountAmount,
+        };
+        finalTotal = validated.finalTotal;
+        totalDiscount = fromCents(
+            toCents(draft.discount) + validated.discountCents
+        );
+    }
+
     const orders = await collections.orders();
     const now = new Date();
 
@@ -177,8 +223,9 @@ export async function createOrder(user, body) {
         buyerEmail: user.email,
         items: draft.lines,
         subtotal: draft.subtotal,
-        discount: draft.discount,
-        total: draft.total,
+        discount: totalDiscount,
+        coupon,
+        total: finalTotal,
         currency: CURRENCY,
         status: ORDER_STATUS.PENDING,
         payment: {
@@ -204,7 +251,6 @@ export async function createOrder(user, body) {
     }
     throw new ApiError(500, "Could not create the order. Please try again.");
 }
-
 
 export async function listMyOrders(user, query) {
     const filter = { buyerId: new ObjectId(user.id) };

@@ -7,6 +7,7 @@ import { ApiError } from "../../utils/ApiError.js";
 import { toCents } from "../../utils/money.js";
 import { isValidObjectId } from "../../utils/objectId.js";
 import { toBuyerOrder } from "../order/order.service.js";
+import { recordCouponRedemption } from "../coupon/coupon.service.js";
 
 let stripeInstance;
 
@@ -95,6 +96,15 @@ export async function markOrderPaid({
 
     if (bulkOps.length > 0) {
         await products.bulkWrite(bulkOps, { ordered: false });
+    }
+
+    if (updated.coupon?.code) {
+        await recordCouponRedemption(
+            updated.coupon.code,
+            updated.buyerId.toString()
+        ).catch((err) => {
+            console.error("Failed to record coupon redemption:", err.message);
+        });
     }
 
     return updated;

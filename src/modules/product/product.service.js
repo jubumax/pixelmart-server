@@ -73,11 +73,10 @@ export async function listPublicProducts(query) {
     };
 }
 
-
 const COLLECTION_SORTS = {
-    featured: { averageRating: -1, reviewCount: -1, _id: -1 },          // best quality
-    trending: { totalSales: -1, _id: -1 },                              // most selling
-    recent: { createdAt: -1, _id: -1 },                                 // new added
+    featured: { averageRating: -1, reviewCount: -1, _id: -1 },
+    trending: { totalSales: -1, _id: -1 },
+    recent: { createdAt: -1, _id: -1 },
 };
 
 export async function listProductCollection(type, rawLimit) {
@@ -101,7 +100,6 @@ const DETAIL_PROJECTION = {
     fileSize: 1,
     updatedAt: 1,
 };
-
 
 export async function getPublicProductDetails(id) {
     const notFound = () => new ApiError(404, "Product not found.");
@@ -144,4 +142,37 @@ export async function getPublicProductDetails(id) {
             productCount: sellerProductCount,
         },
     };
+}
+
+export async function comparePublicProducts(rawIds) {
+    const ids = String(rawIds || "")
+        .split(",")
+        .map((id) => id.trim())
+        .filter((id) => isValidObjectId(id));
+
+    const uniqueIds = Array.from(new Set(ids)).slice(0, 3);
+    if (uniqueIds.length === 0) return [];
+
+    const objectIds = uniqueIds.map((id) => new ObjectId(id));
+    const products = await collections.products();
+    const docs = await products
+        .find(
+            { _id: { $in: objectIds }, status: PRODUCT_STATUS.APPROVED },
+            { projection: DETAIL_PROJECTION }
+        )
+        .toArray();
+
+    const byId = new Map(docs.map((doc) => [doc._id.toString(), doc]));
+    return uniqueIds
+        .map((id) => byId.get(id))
+        .filter(Boolean)
+        .map((doc) => ({
+            ...toProductCard(doc),
+            fileSize: doc.fileSize ?? null,
+            tags: doc.tags ?? [],
+            updatedAt: doc.updatedAt ?? doc.createdAt,
+            discountPercent: doc.discountPrice
+                ? Math.round((1 - doc.discountPrice / doc.price) * 100)
+                : 0,
+        }));
 }
