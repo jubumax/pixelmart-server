@@ -2,16 +2,18 @@ import { Router } from "express";
 import { getDb } from "../config/db.js";
 import authRoutes from "../modules/auth/auth.routes.js";
 import userRoutes from "../modules/user/user.routes.js";
+import userAdminRoutes from "../modules/user/user.admin.routes.js";
 import categoryRoutes from "../modules/category/category.routes.js";
 import productPublicRoutes from "../modules/product/product.public.routes.js";
-import creatorRoutes from "../modules/creator/creator.routes.js";
 import productSellerRoutes from "../modules/product/product.seller.routes.js";
-import uploadRoutes from "../modules/upload/upload.routes.js";
 import productAdminRoutes from "../modules/product/product.admin.routes.js";
-import applicationAdminRoutes from "../modules/sellerApplication/application.admin.routes.js";
+import creatorRoutes from "../modules/creator/creator.routes.js";
+import uploadRoutes from "../modules/upload/upload.routes.js";
 import applicationRoutes from "../modules/sellerApplication/application.routes.js";
-import userAdminRoutes from "../modules/user/user.admin.routes.js";
-
+import applicationAdminRoutes from "../modules/sellerApplication/application.admin.routes.js";
+import orderRoutes from "../modules/order/order.routes.js";
+import paymentRoutes from "../modules/payment/payment.routes.js";
+import paymentAdminRoutes from "../modules/payment/payment.admin.routes.js";
 
 const router = Router();
 
@@ -38,32 +40,21 @@ router.get("/health/db", async (req, res) => {
 });
 
 router.use("/auth", authRoutes);
-router.use("/auth", authRoutes);
-
 router.use("/users", userRoutes);
-router.use("/users", userRoutes);
-
 router.use("/categories", categoryRoutes);
-router.use("/categories", categoryRoutes);
-
 router.use("/products", productPublicRoutes);
-router.use("/products", productPublicRoutes);
+router.use("/creators", creatorRoutes);
 
-router.use("/creators", creatorRoutes);
-router.use("/creators", creatorRoutes);
+router.use("/seller-applications", applicationRoutes);
+router.use("/orders", orderRoutes);
+router.use("/payments", paymentRoutes);
 
 router.use("/seller/products", productSellerRoutes);
 router.use("/seller/uploads", uploadRoutes);
 
-router.use("/admin/products", productAdminRoutes);
-router.use("/seller/products", productSellerRoutes);
-
-router.use("/admin/products", productAdminRoutes);
-router.use("/admin/seller-applications", applicationAdminRoutes);
-
-router.use("/seller-applications", applicationRoutes);
-
 router.use("/admin/users", userAdminRoutes);
 router.use("/admin/products", productAdminRoutes);
+router.use("/admin/seller-applications", applicationAdminRoutes);
+router.use("/admin/payments", paymentAdminRoutes);
 
 export default router;
