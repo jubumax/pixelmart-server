@@ -15,6 +15,9 @@ import orderRoutes from "../modules/order/order.routes.js";
 import paymentRoutes from "../modules/payment/payment.routes.js";
 import paymentAdminRoutes from "../modules/payment/payment.admin.routes.js";
 import downloadRoutes from "../modules/download/download.routes.js";
+import reviewRoutes from "../modules/review/review.routes.js";
+import reviewSellerRoutes from "../modules/review/review.seller.routes.js";
+import reviewAdminRoutes from "../modules/review/review.admin.routes.js";
 
 const router = Router();
 
@@ -50,13 +53,16 @@ router.use("/seller-applications", applicationRoutes);
 router.use("/orders", orderRoutes);
 router.use("/payments", paymentRoutes);
 router.use("/downloads", downloadRoutes);
+router.use("/reviews", reviewRoutes);
 
 router.use("/seller/products", productSellerRoutes);
 router.use("/seller/uploads", uploadRoutes);
+router.use("/seller/reviews", reviewSellerRoutes);
 
 router.use("/admin/users", userAdminRoutes);
 router.use("/admin/products", productAdminRoutes);
 router.use("/admin/seller-applications", applicationAdminRoutes);
 router.use("/admin/payments", paymentAdminRoutes);
+router.use("/admin/reviews", reviewAdminRoutes);
 
 export default router;
