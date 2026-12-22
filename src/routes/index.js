@@ -20,6 +20,7 @@ import reviewSellerRoutes from "../modules/review/review.seller.routes.js";
 import reviewAdminRoutes from "../modules/review/review.admin.routes.js";
 import sellerRoutes from "../modules/seller/seller.routes.js";
 import orderAdminRoutes from "../modules/order/order.admin.routes.js";
+import dashboardRoutes from "../modules/dashboard/dashboard.routes.js";
 
 const router = Router();
 
@@ -56,6 +57,7 @@ router.use("/orders", orderRoutes);
 router.use("/payments", paymentRoutes);
 router.use("/downloads", downloadRoutes);
 router.use("/reviews", reviewRoutes);
+router.use("/dashboard", dashboardRoutes);
 
 router.use("/seller/products", productSellerRoutes);
 router.use("/seller/uploads", uploadRoutes);
