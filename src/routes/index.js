@@ -19,6 +19,7 @@ import reviewRoutes from "../modules/review/review.routes.js";
 import reviewSellerRoutes from "../modules/review/review.seller.routes.js";
 import reviewAdminRoutes from "../modules/review/review.admin.routes.js";
 import sellerRoutes from "../modules/seller/seller.routes.js";
+import orderAdminRoutes from "../modules/order/order.admin.routes.js";
 
 const router = Router();
 
@@ -64,6 +65,7 @@ router.use("/seller", sellerRoutes);
 router.use("/admin/users", userAdminRoutes);
 router.use("/admin/products", productAdminRoutes);
 router.use("/admin/seller-applications", applicationAdminRoutes);
+router.use("/admin/orders", orderAdminRoutes);
 router.use("/admin/payments", paymentAdminRoutes);
 router.use("/admin/reviews", reviewAdminRoutes);
 
