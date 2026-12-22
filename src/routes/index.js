@@ -14,6 +14,7 @@ import applicationAdminRoutes from "../modules/sellerApplication/application.adm
 import orderRoutes from "../modules/order/order.routes.js";
 import paymentRoutes from "../modules/payment/payment.routes.js";
 import paymentAdminRoutes from "../modules/payment/payment.admin.routes.js";
+import downloadRoutes from "../modules/download/download.routes.js";
 
 const router = Router();
 
@@ -48,6 +49,7 @@ router.use("/creators", creatorRoutes);
 router.use("/seller-applications", applicationRoutes);
 router.use("/orders", orderRoutes);
 router.use("/payments", paymentRoutes);
+router.use("/downloads", downloadRoutes);
 
 router.use("/seller/products", productSellerRoutes);
 router.use("/seller/uploads", uploadRoutes);
