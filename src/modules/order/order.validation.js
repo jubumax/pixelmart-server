@@ -9,11 +9,19 @@ export function parseOrderItems(body) {
         throw new ApiError(400, "Request body must be a JSON object.");
     }
 
-    const forbidden = Object.keys(body).filter((key) => key !== "items");
+    const ALLOWED_KEYS = ["items", "couponCode"];
+    const forbidden = Object.keys(body).filter((key) => !ALLOWED_KEYS.includes(key));
     if (forbidden.length > 0) {
         throw new ApiError(400, `You cannot set: ${forbidden.join(", ")}`, {
             code: "FIELD_NOT_ALLOWED",
             fields: forbidden,
+        });
+    }
+
+    if (body.couponCode !== undefined && typeof body.couponCode !== "string") {
+        throw new ApiError(400, "Validation failed.", {
+            code: "VALIDATION_ERROR",
+            errors: { couponCode: "Coupon code must be text" },
         });
     }
 
