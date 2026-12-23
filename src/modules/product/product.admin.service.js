@@ -169,10 +169,16 @@ export function approveProduct(admin, id) {
     const now = new Date();
     return transition(id, {
         action: "approve",
-        from: [PRODUCT_STATUS.PENDING],
+        from: [
+            PRODUCT_STATUS.PENDING,
+            PRODUCT_STATUS.REJECTED,
+            PRODUCT_STATUS.ARCHIVED,
+        ],
         set: {
             status: PRODUCT_STATUS.APPROVED,
             rejectionReason: null,
+            archivedAt: null,
+            archivedBy: null,
             reviewedBy: new ObjectId(admin.id),
             reviewedAt: now,
             approvedAt: now,

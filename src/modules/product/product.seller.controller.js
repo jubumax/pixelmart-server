@@ -3,6 +3,7 @@ import {
     createProduct,
     getOwnProduct,
     listOwnProducts,
+    restoreOwnProduct,
     updateOwnProduct,
 } from "./product.seller.service.js";
 
@@ -44,4 +45,14 @@ export async function update(req, res) {
 export async function archive(req, res) {
     const product = await archiveOwnProduct(req.user, req.params.id);
     res.json({ success: true, message: "Product archived.", product });
+}
+
+
+export async function restore(req, res) {
+    const product = await restoreOwnProduct(req.user, req.params.id);
+    res.json({
+        success: true,
+        message: "Product restored and sent for re-approval.",
+        product,
+    });
 }

@@ -6,6 +6,7 @@ import {
     create,
     getOne,
     list,
+    restore,
     update,
 } from "./product.seller.controller.js";
 
@@ -18,5 +19,6 @@ router.post("/", create);
 router.get("/:id", getOne);
 router.patch("/:id", update);
 router.delete("/:id", archive);
+router.patch("/:id/restore", restore);
 
 export default router;

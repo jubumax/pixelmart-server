@@ -163,6 +163,7 @@ export async function createProduct(user, body) {
         sellerName: user.name,
         status: PRODUCT_STATUS.PENDING,             // Alltime Pending! Seller can't approve.
         rejectionReason: null,
+        archivedBy: doc.archivedBy ?? null,
         averageRating: 0,
         reviewCount: 0,
         totalSales: 0,
@@ -344,5 +345,48 @@ export async function archiveOwnProduct(user, id) {
         },
         { returnDocument: "after" }
     );
+    return toSellerProduct(updated);
+}
+
+// Restore an archived product (goes back to Pending for admin re-approval)
+export async function restoreOwnProduct(user, id) {
+    const products = await collections.products();
+    const existing = await findOwnProduct(products, user, id);
+
+    if (existing.status !== PRODUCT_STATUS.ARCHIVED) {
+        throw new ApiError(409, "Only archived products can be restored.", {
+            code: "INVALID_STATUS_CHANGE",
+        });
+    }
+    if (existing.archivedBy === "admin") {
+        throw new ApiError(
+            403,
+            "This product was archived by an admin. Please contact support.",
+            { code: "ARCHIVED_BY_ADMIN" }
+        );
+    }
+
+    const updated = await products.findOneAndUpdate(
+        {
+            _id: existing._id,
+            sellerId: existing.sellerId,
+            status: PRODUCT_STATUS.ARCHIVED,
+        },
+        {
+            $set: {
+                status: PRODUCT_STATUS.PENDING,
+                rejectionReason: null,
+                archivedAt: null,
+                archivedBy: null,
+                updatedAt: new Date(),
+            },
+        },
+        { returnDocument: "after" }
+    );
+    if (!updated) {
+        throw new ApiError(409, "This product was just changed. Refresh and try again.", {
+            code: "CONFLICT",
+        });
+    }
     return toSellerProduct(updated);
 }
