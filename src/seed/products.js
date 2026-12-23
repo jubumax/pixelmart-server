@@ -23,8 +23,6 @@ function cover(type, seed) {
         `<rect x="${rx + 36}" y="310" width="170" height="16" rx="8" fill="${a}"/>` +
         `<rect x="${rx + 36}" y="346" width="250" height="12" rx="6" fill="#1B1A17" opacity="0.18"/>` +
         `<rect x="${rx + 36}" y="372" width="210" height="12" rx="6" fill="#1B1A17" opacity="0.18"/>` +
-        `<rect x="620" y="48" width="132" height="52" rx="10" fill="none" stroke="#F6F1E9" stroke-width="4"/>` +
-        `<text x="686" y="86" text-anchor="middle" font-family="monospace" font-size="30" font-weight="700" fill="#F6F1E9">${type}</text>` +
         `</svg>`;
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
