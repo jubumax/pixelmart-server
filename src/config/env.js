@@ -26,9 +26,9 @@ export const env = {
     supabaseServiceKey: required("SUPABASE_SERVICE_ROLE_KEY"),
     supabaseBucket: process.env.SUPABASE_BUCKET || "product-files",
 
-    stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
+    stripeSecretKey: required("STRIPE_SECRET_KEY"),
     stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
 
-    geminiApiKey: process.env.GEMINI_API_KEY || "",
+    geminiApiKey: required("GEMINI_API_KEY"),
     geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
 };
