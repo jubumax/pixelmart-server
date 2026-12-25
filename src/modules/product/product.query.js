@@ -21,7 +21,7 @@ const SEARCH_FIELDS = [
     "fileType",
 ];
 
-const DEFAULT_LIMIT = 6;
+const DEFAULT_LIMIT = 9;
 const MAX_LIMIT = 24;
 const MAX_SEARCH_WORDS = 5;
 

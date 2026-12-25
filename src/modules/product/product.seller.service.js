@@ -40,6 +40,7 @@ function toSellerListItem(doc) {
         reviewCount: doc.reviewCount ?? 0,
         status: doc.status,
         rejectionReason: doc.rejectionReason ?? null,
+        archivedBy: doc.archivedBy ?? null,
         createdAt: doc.createdAt,
         updatedAt: doc.updatedAt,
     };
@@ -163,7 +164,7 @@ export async function createProduct(user, body) {
         sellerName: user.name,
         status: PRODUCT_STATUS.PENDING,             // Alltime Pending! Seller can't approve.
         rejectionReason: null,
-        archivedBy: doc.archivedBy ?? null,
+        archivedBy: null,
         averageRating: 0,
         reviewCount: 0,
         totalSales: 0,

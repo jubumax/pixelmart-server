@@ -7,7 +7,7 @@ import { ApiError } from "../../utils/ApiError.js";
 import { isValidObjectId } from "../../utils/objectId.js";
 
 export async function listFeaturedCreators(rawLimit) {
-    const limit = Math.min(Math.max(Number.parseInt(rawLimit, 10) || 6, 1), 12);
+    const limit = Math.min(Math.max(Number.parseInt(rawLimit, 10) || 5, 1), 12);
     const products = await collections.products();
 
     const rows = await products
@@ -35,7 +35,7 @@ export async function listFeaturedCreators(rawLimit) {
                     "seller.status": { $ne: USER_STATUS.BLOCKED },
                 },
             },
-            { $sort: { productCount: -1, totalSales: -1, _id: 1 } },
+            { $sort: { totalSales: -1, productCount: -1, _id: 1 } },
             { $limit: limit },
         ])
         .toArray();
