@@ -33,9 +33,14 @@ function toApplication(doc) {
 
 export async function getMyApplication(user) {
     const applications = await collections.sellerApplications();
-    return toApplication(
-        await applications.findOne({ userId: new ObjectId(user.id) })
-    );
+    const doc = await applications.findOne({ userId: new ObjectId(user.id) });
+
+    // Approved earlier but no longer a seller (demoted): show a fresh form again
+    if (doc?.status === APPLICATION_STATUS.APPROVED && user.role !== ROLES.SELLER) {
+        return null;
+    }
+
+    return toApplication(doc);
 }
 
 
@@ -124,6 +129,10 @@ function toAdminListItem(doc) {
             email: doc.applicantEmail,
         },
         storeName: doc.storeName,
+        primaryCategory: doc.primaryCategory,
+        storeDescription: doc.storeDescription,
+        portfolioUrl: doc.portfolioUrl ?? null,
+        phone: doc.phone,
         primaryCategoryName: doc.primaryCategoryName,
         status: doc.status,
         rejectionReason: doc.rejectionReason ?? null,

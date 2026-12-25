@@ -1,4 +1,14 @@
-import { getCreatorProfile, listFeaturedCreators } from "./creator.service.js";
+import {
+    getCreatorProfile,
+    listCreators,
+    listFeaturedCreators,
+} from "./creator.service.js";
+
+export async function getCreators(req, res) {
+    const result = await listCreators(req.query);
+    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=120");
+    res.json({ success: true, ...result });
+}
 
 export async function getFeaturedCreators(req, res) {
     const creators = await listFeaturedCreators(req.query.limit);

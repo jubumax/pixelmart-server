@@ -21,7 +21,7 @@ const SEARCH_FIELDS = [
     "fileType",
 ];
 
-const DEFAULT_LIMIT = 9;
+const DEFAULT_LIMIT = 6;
 const MAX_LIMIT = 24;
 const MAX_SEARCH_WORDS = 5;
 
@@ -73,7 +73,18 @@ export function parseProductQuery(query) {
 
     const search = readText(query, "search", errors, 100);
     const category = readText(query, "category", errors, 50);
-    const fileType = readText(query, "fileType", errors, 10)?.toUpperCase();
+    const fileTypeRaw = readText(query, "fileType", errors, 80);
+    const fileTypes = fileTypeRaw
+        ? [
+              ...new Set(
+                  fileTypeRaw
+                      .toUpperCase()
+                      .split(",")
+                      .map((t) => t.trim())
+                      .filter(Boolean)
+              ),
+          ].slice(0, 10)
+        : [];
     const minPrice = readNumber(query, "minPrice", errors, 0, 1_000_000);
     const maxPrice = readNumber(query, "maxPrice", errors, 0, 1_000_000);
     const rating = readNumber(query, "rating", errors, 0, 5);
@@ -81,7 +92,7 @@ export function parseProductQuery(query) {
     const sortKey = readText(query, "sort", errors, 20) ?? "newest";
 
     if (category && !/^[a-z0-9-]+$/.test(category)) errors.category = "Invalid value";
-    if (fileType && !/^[A-Z0-9]{2,10}$/.test(fileType)) errors.fileType = "Invalid value";
+    if (fileTypes.some((t) => !/^[A-Z0-9]{2,10}$/.test(t))) errors.fileType = "Invalid value";
     if (seller && !isValidObjectId(seller)) errors.seller = "Invalid value";
     if (!SORT_OPTIONS[sortKey]) {
         errors.sort = `Use one of: ${Object.keys(SORT_OPTIONS).join(", ")}`;
@@ -100,7 +111,8 @@ export function parseProductQuery(query) {
 
     const filter = { status: PRODUCT_STATUS.APPROVED };
     if (category) filter.category = category;
-    if (fileType) filter.fileType = fileType;
+    if (fileTypes.length === 1) filter.fileType = fileTypes[0];
+    else if (fileTypes.length > 1) filter.fileType = { $in: fileTypes };
     if (seller) filter.sellerId = new ObjectId(seller);
     if (rating !== undefined && rating > 0) filter.averageRating = { $gte: rating };
     if (minPrice !== undefined || maxPrice !== undefined) {

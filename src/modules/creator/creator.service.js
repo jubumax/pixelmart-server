@@ -95,3 +95,62 @@ export async function getCreatorProfile(id) {
             : 0,
     };
 }
+
+export async function listCreators(query) {
+    const page = Math.max(Number.parseInt(query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(Number.parseInt(query.limit, 10) || 12, 1), 48);
+
+    const users = await collections.users();
+    const filter = { role: ROLES.SELLER, status: { $ne: USER_STATUS.BLOCKED } };
+    const total = await users.countDocuments(filter);
+
+    const rows = await users
+        .aggregate([
+            { $match: filter },
+            {
+                $lookup: {
+                    from: COLLECTIONS.PRODUCTS,
+                    let: { sid: "$_id" },
+                    pipeline: [
+                        {
+                            $match: {
+                                status: PRODUCT_STATUS.APPROVED,
+                                $expr: { $eq: ["$sellerId", "$$sid"] },
+                            },
+                        },
+                        {
+                            $group: {
+                                _id: null,
+                                count: { $sum: 1 },
+                                sales: { $sum: "$totalSales" },
+                            },
+                        },
+                    ],
+                    as: "stats",
+                },
+            },
+            {
+                $addFields: {
+                    productCount: { $ifNull: [{ $first: "$stats.count" }, 0] },
+                    totalSales: { $ifNull: [{ $first: "$stats.sales" }, 0] },
+                },
+            },
+            { $sort: { productCount: -1, totalSales: -1, _id: 1 } },
+            { $skip: (page - 1) * limit },
+            { $limit: limit },
+        ])
+        .toArray();
+
+    const totalPages = Math.max(Math.ceil(total / limit), 1);
+
+    return {
+        creators: rows.map((row) => ({
+            id: row._id.toString(),
+            name: row.name,
+            image: row.image ?? null,
+            productCount: row.productCount,
+            totalSales: row.totalSales,
+        })),
+        pagination: { page, limit, total, totalPages },
+    };
+}

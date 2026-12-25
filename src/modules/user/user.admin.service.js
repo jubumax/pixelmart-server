@@ -192,6 +192,13 @@ export async function changeUserRole(admin, id, body) {
         { $set: set },
         { returnDocument: "after" }
     );
+
+    // Demoted seller must be able to apply again from a fresh form
+    if (currentRole === ROLES.SELLER && role === ROLES.BUYER) {
+        const applications = await collections.sellerApplications();
+        await applications.deleteOne({ userId: user._id });
+    }
+
     return { user: toAdminUser(updated), changed: true };
 }
 
