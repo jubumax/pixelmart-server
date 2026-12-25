@@ -45,11 +45,29 @@ const demo = [
     ["Bloom Social Post Templates", "other-assets", "Other Assets", 21, 16, "FIG", 31, ["social", "instagram", "templates"], 3.9, 4, 9, 55],
 ];
 
-export function buildDemoProducts(seller) {
+// 12 more demo rows (used by seedMoreProducts.js)
+export const extraDemo = [
+    ["Meridian Agency Website Template", "website-templates", "Website Templates", 45, 35, "ZIP", 22, ["agency", "business", "react", "tailwind"], 0, 0, 0, 3],
+    ["Pixel Pantry Recipe Blog Template", "website-templates", "Website Templates", 27, null, "ZIP", 12, ["blog", "recipe", "html", "css"], 0, 0, 0, 6],
+    ["Cobalt Mobile App UI Kit", "ui-kits", "UI Kits", 52, 40, "FIG", 55, ["mobile", "app", "figma", "ios"], 0, 0, 0, 8],
+    ["Ledger Finance Dashboard Kit", "ui-kits", "UI Kits", 44, null, "FIG", 38, ["finance", "dashboard", "charts", "figma"], 0, 0, 0, 11],
+    ["Skyline MERN Starter Pack", "source-code", "Source Code", 55, 42, "ZIP", 30, ["mern", "mongodb", "react", "starter"], 0, 0, 0, 14],
+    ["Quill Notes App Source", "source-code", "Source Code", 38, null, "ZIP", 16, ["notes", "nextjs", "app", "source"], 0, 0, 0, 17],
+    ["Gradient Mesh Background Set", "graphics", "Graphics", 16, 11, "PSD", 72, ["gradient", "mesh", "background"], 0, 0, 0, 21],
+    ["Rounded Social Icon Pack", "graphics", "Graphics", 14, null, "SVG", 4, ["icons", "social", "rounded", "svg"], 0, 0, 0, 25],
+    ["Wanderer Travel Illustration Kit", "illustrations", "Illustrations", 31, 24, "AI", 40, ["travel", "illustration", "vector"], 0, 0, 0, 29],
+    ["Studio Keynote Portfolio Deck", "presentation-templates", "Presentation Templates", 19, null, "PPTX", 18, ["portfolio", "deck", "creative"], 0, 0, 0, 34],
+    ["Remote Work Habits Handbook", "e-books", "E-books", 11, null, "PDF", 6, ["remote", "productivity", "guide"], 0, 0, 0, 40],
+    ["Brand Kit Starter Templates", "other-assets", "Other Assets", 23, 18, "FIG", 26, ["brand", "logo", "templates"], 0, 0, 0, 46],
+];
+
+
+export function buildDemoProducts(seller, rows = demo, startIndex = 0) {
     const day = 24 * 60 * 60 * 1000;
     const now = Date.now();
 
-    return demo.map((row, i) => {
+    return rows.map((row, n) => {
+        const i = startIndex + n;
         const [name, category, categoryName, price, discountPrice, fileType, sizeMB, tags, averageRating, reviewCount, totalSales, daysAgo] = row;
         const createdAt = new Date(now - daysAgo * day);
 
